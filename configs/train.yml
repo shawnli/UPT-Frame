@@ -1,0 +1,86 @@
+# UPT-Frame Training Configuration
+
+# Model configuration
+model:
+  name: Qwen2.5-Math-7B
+  path: null  # Will use Hugging Face model hub if null
+  use_flash_attention: true
+  gradient_checkpointing: true
+  
+  # FSDP settings (for distributed training)
+  use_fsdp: false
+  fsdp_config:
+    param_offload: false
+    grad_offload: false
+    optimizer_offload: false
+
+# Data configuration
+data:
+  train_path: data/train.parquet
+  val_path: data/val.parquet
+  max_prompt_length: 1024
+  max_response_length: 8192
+  shuffle: true
+  num_workers: 4
+
+# Training configuration
+training:
+  # Optimization
+  learning_rate: 5.0e-6
+  weight_decay: 0.01
+  warmup_steps: 50
+  total_steps: 500
+  gradient_accumulation_steps: 1
+  max_grad_norm: 1.0
+  
+  # Batch sizes
+  train_batch_size: 128
+  val_batch_size: 512
+  micro_batch_size: 64
+  
+  # Loss configuration
+  loss_type: hybrid  # Options: sft, ppo, hybrid
+  sft_loss_coef: 1.0
+  clip_ratio: 0.2
+  clip_upper_bound: null
+  entropy_coef: 0.01
+  value_loss_coef: 0.5
+  
+  # Advantage estimation
+  advantage_estimator: grpo  # Options: grpo, gae
+  use_std_normalization: true
+  epsilon: 1.0e-6
+  min_group_size: 2
+  
+  # Mixed precision
+  use_fp16: false
+  use_bf16: true
+  
+  # Distributed training
+  use_distributed: false
+  world_size: 1
+  
+  # Other
+  seed: 42
+
+# Logging and checkpointing
+logging:
+  output_dir: outputs
+  experiment_name: upt_experiment
+  log_interval: 10
+  eval_interval: 50
+  save_interval: 100
+  
+  # Logging backends
+  use_tensorboard: true
+  use_wandb: false
+  wandb_project: upt-frame
+  wandb_entity: null
+
+# Evaluation configuration
+evaluation:
+  metrics:
+    - accuracy
+    - perplexity
+  num_samples: null  # null means use all validation data
+
