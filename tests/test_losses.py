@@ -16,7 +16,8 @@ class TestSFTLoss:
         loss_fn = SFTLoss()
         
         batch_size, seq_len = 4, 10
-        log_probs = torch.randn(batch_size, seq_len)
+        # Use negative log probs to ensure positive loss
+        log_probs = -torch.abs(torch.randn(batch_size, seq_len))
         mask = torch.ones(batch_size, seq_len)
         
         result = loss_fn.compute(log_probs=log_probs, mask=mask)
@@ -31,7 +32,8 @@ class TestSFTLoss:
         loss_fn = SFTLoss()
         
         batch_size, seq_len = 4, 10
-        log_probs = torch.randn(batch_size, seq_len)
+        # Use negative log probs to ensure positive loss
+        log_probs = -torch.abs(torch.randn(batch_size, seq_len))
         mask = torch.zeros(batch_size, seq_len)
         mask[:, :5] = 1  # Only first 5 tokens are valid
         

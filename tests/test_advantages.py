@@ -119,7 +119,8 @@ class TestGRPO:
             group_scores = scores[group_mask]
             if group_mask.sum() >= 2:
                 mean = group_scores.mean()
-                std = group_scores.std()
+                # Use unbiased=False to match PyTorch's default behavior in scatter operations
+                std = group_scores.std(unbiased=False)
                 advantages_naive[group_mask] = (group_scores - mean) / (std + 1e-6)
         
         advantages_naive = advantages_naive.unsqueeze(-1).expand(-1, seq_len) * mask
